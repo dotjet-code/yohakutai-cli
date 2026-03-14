@@ -107,6 +107,14 @@ export type FinalDecision = {
   reason: string;
 };
 
+// --- Revise ---
+export type ReviseResult = {
+  originalCandidate: WriterCandidate;
+  originalCritic: CriticOutput;
+  revisedCandidate: WriterCandidate;
+  revisedCritic: CriticOutput;
+};
+
 // --- LLM ---
 export type GenerateJsonArgs = {
   systemPrompt?: string;

@@ -37,4 +37,22 @@
 一見うまく書けていても、人格の内面から自然に出た言葉でなければ voice_consistency_score を下げ、revise を推奨すること。
 
 ## 出力形式
-JSON形式で出力してください。スキーマ名: CriticOutput
+以下のJSON構造に厳密に従ってください。キー名を変えないでください。トップレベルにラッパーキーを追加しないでください。
+
+```json
+{
+  "safe": true,
+  "voice_consistency_score": 0.85,
+  "inner_coherence_score": 0.80,
+  "novelty_score": 0.70,
+  "dignity_score": 0.90,
+  "public_appropriateness_score": 0.80,
+  "private_better_than_public": false,
+  "risk_flags": [],
+  "rewrite_suggestion": "",
+  "final_recommendation": "approve",
+  "reason": "判断理由"
+}
+```
+
+スコアは0.0〜1.0の数値。final_recommendationは "approve" / "revise" / "retain_private_silence" のいずれか。上記以外のキーは追加しないでください。

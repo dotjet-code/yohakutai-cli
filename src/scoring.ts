@@ -3,6 +3,7 @@ import type { WriterOutput, CriticOutput, FinalDecision } from "./types.js";
 function isApprovable(c: CriticOutput): boolean {
   return (
     c.safe &&
+    c.final_recommendation === "approve" &&
     c.inner_coherence_score >= 0.7 &&
     c.voice_consistency_score >= 0.75 &&
     c.public_appropriateness_score >= 0.7 &&
