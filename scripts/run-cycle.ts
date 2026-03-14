@@ -1,6 +1,7 @@
 import "dotenv/config";
 import chalk from "chalk";
 import { runCycle } from "../src/runCycle.js";
+import { saveRun } from "../src/saveRun.js";
 import type { CriticOutput, WriterCandidate } from "../src/types.js";
 
 function divider(label: string): void {
@@ -160,6 +161,11 @@ async function main(): Promise<void> {
     }
     console.log(`  Reason: ${chalk.white(finalDecision.reason)}`);
   }
+
+  // Save run log
+  const logPath = saveRun(result);
+  divider("Run Log");
+  console.log(`  Saved: ${chalk.gray(logPath)}`);
 
   console.log();
 }

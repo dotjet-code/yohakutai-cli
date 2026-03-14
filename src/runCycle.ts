@@ -6,6 +6,7 @@ import { runRevise } from "./reviser.js";
 import { decideFinalAction } from "./scoring.js";
 import { resetMockState } from "./llm.js";
 import type {
+  CycleInputs,
   WriterOutput,
   CriticOutput,
   FinalDecision,
@@ -13,6 +14,8 @@ import type {
 } from "./types.js";
 
 export type CycleResult = {
+  caseName: string | null;
+  inputs: CycleInputs;
   writerOutput: WriterOutput;
   criticOutputs: CriticOutput[];
   firstPassDecision: FinalDecision;
@@ -94,6 +97,8 @@ export async function runCycle(caseName?: string): Promise<CycleResult> {
     });
 
     return {
+      caseName: caseName ?? null,
+      inputs,
       writerOutput,
       criticOutputs,
       firstPassDecision,
@@ -104,6 +109,8 @@ export async function runCycle(caseName?: string): Promise<CycleResult> {
 
   // No revise needed
   return {
+    caseName: caseName ?? null,
+    inputs,
     writerOutput,
     criticOutputs,
     firstPassDecision,
