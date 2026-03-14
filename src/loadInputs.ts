@@ -37,7 +37,17 @@ function loadJson<T>(filePath: string, schema: ZodSchema<T>): T {
   return result.data;
 }
 
-export function loadInputs(): CycleInputs {
+export function loadInputs(caseName?: string): CycleInputs {
+  if (caseName) {
+    const dir = rootPath("data", "cases", caseName);
+    return {
+      worldState: loadJson(`${dir}/world_state.json`, WorldStateSchema),
+      assimilation: loadJson(`${dir}/assimilation.json`, AssimilationSchema),
+      privateNotebook: loadJson(`${dir}/private_notebook.json`, PrivateNotebookSchema),
+      recentPublicPosts: loadJson(`${dir}/recent_public_posts.json`, RecentPublicPostsSchema),
+    };
+  }
+
   return {
     worldState: loadJson(
       rootPath("data", "sample_world_state.json"),

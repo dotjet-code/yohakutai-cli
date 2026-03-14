@@ -71,9 +71,14 @@ function printCandidate(candidate: WriterCandidate, critic: CriticOutput): void 
 }
 
 async function main(): Promise<void> {
-  console.log(chalk.bold("\n余白体 — 公開投稿サイクル\n"));
+  const caseName = process.argv[2];
+  if (caseName) {
+    console.log(chalk.bold(`\n余白体 — 公開投稿サイクル [case: ${caseName}]\n`));
+  } else {
+    console.log(chalk.bold("\n余白体 — 公開投稿サイクル\n"));
+  }
 
-  const result = await runCycle();
+  const result = await runCycle(caseName);
   const { writerOutput, criticOutputs, firstPassDecision, revise, finalDecision } = result;
 
   // Writer results

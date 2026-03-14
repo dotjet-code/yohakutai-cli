@@ -20,14 +20,14 @@ export type CycleResult = {
   finalDecision: FinalDecision;
 };
 
-export async function runCycle(): Promise<CycleResult> {
+export async function runCycle(caseName?: string): Promise<CycleResult> {
   resetMockState();
 
   // 1. Load persona
   const persona = loadPersona();
 
   // 2. Load inputs
-  const inputs = loadInputs();
+  const inputs = loadInputs(caseName);
 
   // 3. Run Writer
   const writerOutput = await runWriter(persona, inputs);
