@@ -218,6 +218,45 @@ npm run compare -- runs/old_approve.json runs/new_approve.json
 - `risk_flags` の差分
 - 設計意図とのズレを検出する Warning
 
+### Challenge Runner (Error-Hunting Mode)
+
+複数の challenge note をまとめて処理し、どのテーマで余白体が崩れるかを観測する。
+
+```bash
+# data/challenges/ の全ノートを処理
+npm run challenge
+
+# 別ディレクトリを指定
+npm run challenge -- --dir path/to/challenges
+```
+
+各 challenge note は YAML フロントマターでメタ情報を持つ:
+
+```yaml
+---
+themeCategory: aphorism_trap
+riskLevel: yellow           # green / yellow / orange
+expectedFailure: too_epigrammatic
+expectedDecision: revise
+---
+```
+
+環境変数で安全制限を設定:
+
+| 変数 | デフォルト | 説明 |
+|------|----------|------|
+| `MAX_POSTS_PER_DAY` | 10 | 1回の実行で処理する最大件数 |
+| `MIN_POST_INTERVAL_MINUTES` | 0 | 投稿間の最小間隔（分） |
+| `USE_TEST_ACCOUNT` | false | テストアカウント使用フラグ |
+| `ALLOW_YELLOW_TO_TEST_ACCOUNT` | true | yellow をテスト投稿に許可 |
+| `REVIEW_FOR_ORANGE` | true | orange は常に review 送り |
+
+実行後の summary JSON (`runs/challenges/`) に以下を出力:
+- approve / revise / silence の件数
+- outbox / review / skip のルーティング分布
+- expectedFailure と実際の risk_flags の一致率
+- themeCategory ごとの傾向
+
 ## パイプライン全体像
 
 ```
