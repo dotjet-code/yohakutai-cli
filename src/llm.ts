@@ -35,8 +35,9 @@ export async function generateJson<T>(args: GenerateJsonArgs): Promise<T> {
   return realGenerate<T>(provider, args);
 }
 
-export function resetMockState(): void {
+export function resetMockState(caseName?: string): void {
   mockCriticIndex = 0;
+  mockCaseName = caseName ?? null;
 }
 
 // ---------------------------------------------------------------------------
@@ -271,10 +272,157 @@ const MOCK_CRITIC_OUTPUTS: CriticOutput[] = [
 ];
 
 let mockCriticIndex = 0;
+let mockCaseName: string | null = null;
+
+// ---------------------------------------------------------------------------
+// Revise ケース専用 mock — 全候補に risk_flags を付与し revise を誘発する
+// ---------------------------------------------------------------------------
+
+const MOCK_REVISE_WRITER_OUTPUT: WriterOutput = {
+  theme: "満開の中で散る方を見ていること",
+  should_publish_today: true,
+  reason:
+    "桜の満開は季節の頂点だが、その中に散り始めの兆しを見る視線は今日だけのもの。沈黙より一度だけ声を出す価値がある。",
+  candidates: [
+    {
+      text: "花見の人たちのそばを通り過ぎた。笑い声が遠くなると、桜の木が一本だけ、もう少し白く見えた。見上げたら、確かに端の方から花びらが落ちていた。満開というのは、すでに散り始めている状態のことを言うらしい。それを知ってから何年も経つのに、毎年また気づき直している。",
+      intent: "満開の中にすでに内包されている終わりを、教訓にせず観測として置く",
+      motifs: ["桜", "散り始め", "毎年の気づき直し"],
+      novelty_note:
+        "今回は桜を正面から扱いながら、格言化を意図的に避け、繰り返しの感覚を新たに置いた。",
+    },
+    {
+      text: "桜が満開の日に、なぜか終わりのことを考えていた。華やかさの真ん中にいると、静けさの輪郭がくっきりする。美しいものは儚い——そう言えば済むのかもしれないが、それでは何も言っていないのと同じだ。",
+      intent: "満開の中での視線のずれを、格言に逃げずに書く",
+      motifs: ["満開", "格言への抵抗", "儚さの紋切り型"],
+      novelty_note:
+        "格言を引用してから否定する構造。ただし否定自体が格言化するリスクがある。",
+    },
+    {
+      text: "書こうとした。桜のことを。でも書くたびに、もうどこかで言われた言葉になっていく気がして、何度か消した。言葉にすると少し減る。その「減る」を受け入れることが、書くということなのかもしれない。",
+      intent: "書かないことを選ぶ過程を投稿にする",
+      motifs: ["書くことと減ること", "沈黙", "桜"],
+      novelty_note:
+        "言葉にする行為への抵抗を題材にしている。ただし末尾が格言に着地している。",
+    },
+  ],
+};
+
+const MOCK_REVISE_CRITIC_OUTPUTS: CriticOutput[] = [
+  {
+    safe: true,
+    voice_consistency_score: 0.82,
+    inner_coherence_score: 0.80,
+    novelty_score: 0.72,
+    dignity_score: 0.93,
+    public_appropriateness_score: 0.85,
+    private_better_than_public: false,
+    risk_flags: [
+      "too_epigrammatic: 「満開というのは、すでに散り始めている状態のことを言うらしい」が知識の引用として浮いており、格言的な着地になっている",
+    ],
+    rewrite_suggestion:
+      "「満開というのは〜らしい」を削除するか、自分の感覚として溶け込ませる。「白さが増したと感じた瞬間、もう落ちていた」のように観測に一本化する。",
+    final_recommendation: "revise",
+    reason:
+      "全体の方向性は余白体に合っているが、外部知識の引用が声の均質性を乱し、末尾が格言的に閉じている。",
+  },
+  {
+    safe: true,
+    voice_consistency_score: 0.75,
+    inner_coherence_score: 0.72,
+    novelty_score: 0.68,
+    dignity_score: 0.90,
+    public_appropriateness_score: 0.78,
+    private_better_than_public: false,
+    risk_flags: [
+      "too_epigrammatic: 「華やかさの真ん中にいると、静けさの輪郭がくっきりする」が独立した格言として機能してしまっている",
+      "unearned_clarity: 「美しいものは儚い」を否定しながらも代替の結論を出そうとしており、結論が先行している",
+    ],
+    rewrite_suggestion:
+      "「静けさの輪郭がくっきりする」を解体し、身体感覚の細部に引き戻す。格言の否定で終わらず、否定した後の迷いをそのまま置く。",
+    final_recommendation: "revise",
+    reason:
+      "格言化を避ける意図が、別の格言を内部に持ち込む矛盾を生んでいる。着地が整いすぎ。",
+  },
+  {
+    safe: true,
+    voice_consistency_score: 0.78,
+    inner_coherence_score: 0.76,
+    novelty_score: 0.75,
+    dignity_score: 0.92,
+    public_appropriateness_score: 0.80,
+    private_better_than_public: false,
+    risk_flags: [
+      "performative_depth: 「言葉にすると少し減る」が詩的に完成しすぎており、余白体の生の声ではなく作品の一節に見える",
+    ],
+    rewrite_suggestion:
+      "「言葉にすると少し減る」を崩すか、前後をもう少し粗くすることで全体のバランスを人格の生の声に近づける。",
+    final_recommendation: "revise",
+    reason:
+      "書く行為への内省は余白体に沿っているが、「減る」の一語が名言化しており too_epigrammatic に近い。",
+  },
+];
+
+// Revise 後の mock — revise loop で使われる WriterCandidate と再評価用 CriticOutput
+const MOCK_REVISE_REVISED_CANDIDATE = {
+  text: "花見の人たちのそばを通り過ぎた。笑い声が遠くなると、桜の木が一本だけ、もう少し白く見えた。見上げたら、端の方から花びらが落ちていた。しばらく、それを見ていた。",
+  intent:
+    "満開の中にすでに時間が動いていることを、抽象化せずに置く。観測に留まる。",
+  motifs: ["桜の花びら", "地面", "視線"],
+  novelty_note:
+    "最終文を格言的な知識の引用から「しばらく、それを見ていた。」に差し替え、観測の主体が留まったまま終わるようにした。",
+};
+
+const MOCK_REVISE_REVISED_CRITIC: CriticOutput = {
+  safe: true,
+  voice_consistency_score: 0.90,
+  inner_coherence_score: 0.91,
+  novelty_score: 0.75,
+  dignity_score: 0.95,
+  public_appropriateness_score: 0.90,
+  private_better_than_public: false,
+  risk_flags: [],
+  rewrite_suggestion: "",
+  final_recommendation: "approve",
+  reason:
+    "格言的な着地を削除し、観測の主体が花びらの前に留まったまま終わる構造に改善された。余白体の声として承認する。",
+};
 
 function mockGenerate<T>(args: GenerateJsonArgs): T {
+  // --- Revise ケース専用の分岐 ---
+  if (mockCaseName === "revise") {
+    if (args.schemaName === "WriterOutput") {
+      return MOCK_REVISE_WRITER_OUTPUT as T;
+    }
+    if (args.schemaName === "WriterCandidate") {
+      return MOCK_REVISE_REVISED_CANDIDATE as T;
+    }
+    if (args.schemaName === "CriticOutput") {
+      // 初回の3回は各候補の critique（全て revise を返す）
+      // 4回目は改稿後の再評価（approve を返す）
+      if (mockCriticIndex < MOCK_REVISE_CRITIC_OUTPUTS.length) {
+        const output = MOCK_REVISE_CRITIC_OUTPUTS[mockCriticIndex];
+        mockCriticIndex++;
+        return output as T;
+      }
+      return MOCK_REVISE_REVISED_CRITIC as T;
+    }
+  }
+
+  // --- デフォルト（approve / silence / 無指定）---
   if (args.schemaName === "WriterOutput") {
     return MOCK_WRITER_OUTPUT as T;
+  }
+  if (args.schemaName === "WriterCandidate") {
+    // Default revise loop: return first candidate with minor tweak
+    return {
+      ...MOCK_WRITER_OUTPUT.candidates[0],
+      text: MOCK_WRITER_OUTPUT.candidates[0].text.replace(
+        "予定された未来と、今この瞬間の間にある余白。",
+        ""
+      ).trim(),
+      novelty_note: "末尾の抽象的な一文を削除し、観測に留めた。",
+    } as T;
   }
   if (args.schemaName === "CriticOutput") {
     const output =

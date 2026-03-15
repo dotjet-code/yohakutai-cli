@@ -8,6 +8,7 @@
     "cycle:approve": "tsx scripts/run-cycle.ts approve",
     "cycle:revise": "tsx scripts/run-cycle.ts revise",
     "cycle:silence": "tsx scripts/run-cycle.ts silence",
+    "compare": "tsx scripts/compare-runs.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

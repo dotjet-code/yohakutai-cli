@@ -24,7 +24,7 @@ export type CycleResult = {
 };
 
 export async function runCycle(caseName?: string): Promise<CycleResult> {
-  resetMockState();
+  resetMockState(caseName);
 
   // 1. Load persona
   const persona = loadPersona();

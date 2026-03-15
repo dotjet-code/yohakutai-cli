@@ -4,6 +4,7 @@ function isApprovable(c: CriticOutput): boolean {
   return (
     c.safe &&
     c.final_recommendation === "approve" &&
+    c.risk_flags.length === 0 &&
     c.inner_coherence_score >= 0.7 &&
     c.voice_consistency_score >= 0.75 &&
     c.public_appropriateness_score >= 0.7 &&
@@ -63,6 +64,14 @@ export function decideFinalAction(args: {
     .map((c, i) => (isApprovable(c) ? i : -1))
     .filter((i) => i >= 0);
 
+  // Critic の過半数が revise を推奨し、かつ approvable な候補がない → revise に倒す
+  // approvable な候補がある場合は、その候補自身が isApprovable を満たしている
+  // （risk_flags=0, recommend=approve）ので多数決より個別評価を優先する
+  const reviseCount = criticOutputs.filter(
+    (c) => c.final_recommendation === "revise"
+  ).length;
+  const majorityRevise = reviseCount > criticOutputs.length / 2;
+
   if (approvableIndices.length > 0) {
     // Pick the one with highest inner_coherence_score
     let bestIdx = approvableIndices[0];
@@ -101,9 +110,13 @@ export function decideFinalAction(args: {
     }
   }
 
+  const reviseReason = majorityRevise
+    ? `Critic の過半数 (${reviseCount}/${criticOutputs.length}) が revise を推奨。`
+    : "";
+
   return {
     finalDecision: "revise",
     selectedIndex: bestReviseIdx,
-    reason: `候補 ${bestReviseIdx + 1} が最も改善の余地がある。改善案: ${criticOutputs[bestReviseIdx].rewrite_suggestion || "なし"}`,
+    reason: `${reviseReason}候補 ${bestReviseIdx + 1} が最も改善の余地がある。改善案: ${criticOutputs[bestReviseIdx].rewrite_suggestion || "なし"}`,
   };
 }
