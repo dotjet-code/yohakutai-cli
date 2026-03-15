@@ -30,10 +30,13 @@ export async function runCritic(
 
   // LLM が省略形や表記揺れを返す場合に正規化
   const rec = String(raw.final_recommendation ?? "").toLowerCase().trim();
-  if (rec !== "approve" && rec !== "revise" && rec !== "retain_private_silence") {
-    if (rec.includes("silence") || rec.includes("private") || rec.includes("retain")) {
-      raw.final_recommendation = "retain_private_silence";
-    }
+  if (rec === "approve" || rec === "revise" || rec === "retain_private_silence") {
+    raw.final_recommendation = rec;
+  } else if (rec.includes("silence") || rec.includes("private") || rec.includes("retain")) {
+    raw.final_recommendation = "retain_private_silence";
+  } else {
+    // Unknown value → safe fallback to revise
+    raw.final_recommendation = "revise";
   }
 
   const result = CriticOutputSchema.safeParse(raw);
