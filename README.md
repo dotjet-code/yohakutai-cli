@@ -68,9 +68,33 @@ LLM_DEBUG=false
 
 ## 実行コマンド
 
+### Daily Runner
+
+1日1回の投稿サイクルを回す。`data/raw/` から最新のメモを自動選択し、prep → triad → history 反映まで一貫実行する。
+
+```bash
+# 最新のメモを自動選択して実行
+npm run daily
+
+# メモを指定して実行
+npm run daily -- --input data/raw/approve-note.md
+
+# prep だけ実行して triad はスキップ
+npm run daily -- --dry-run
+
+# 過去投稿を明示的に指定
+npm run daily -- --input data/raw/sample-note.md --posts data/recent_public_posts.json
+```
+
+出力:
+- prep の要約（relevance, speakability, publish 判断）
+- triad の結果（finalDecision, 候補テキスト, risk_flags）
+- history 追記の有無（approve 時のみ +1）
+- ログの保存先
+
 ### 一気通貫実行 (from-raw)
 
-観測メモから prep → triad を一発で実行する。
+観測メモから prep → triad を一発で実行する。daily runner と同等だが、メモの自動選択・dry-run はない。
 
 ```bash
 npm run from-raw -- --input data/raw/sample-note.md

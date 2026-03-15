@@ -8,6 +8,7 @@
     "cycle:approve": "tsx scripts/run-cycle.ts approve",
     "cycle:revise": "tsx scripts/run-cycle.ts revise",
     "cycle:silence": "tsx scripts/run-cycle.ts silence",
+    "daily": "tsx scripts/daily-runner.ts",
     "prep": "tsx scripts/generate-inputs.ts",
     "from-raw": "tsx scripts/run-from-raw.ts",
     "history": "tsx scripts/show-history.ts",
