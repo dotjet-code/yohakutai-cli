@@ -28,9 +28,12 @@ export async function runCritic(
     schemaName: "CriticOutput",
   });
 
-  // LLM が "silence" 等の省略形を返す場合に正規化
-  if (raw.final_recommendation === "silence") {
-    raw.final_recommendation = "retain_private_silence";
+  // LLM が省略形や表記揺れを返す場合に正規化
+  const rec = String(raw.final_recommendation ?? "").toLowerCase().trim();
+  if (rec !== "approve" && rec !== "revise" && rec !== "retain_private_silence") {
+    if (rec.includes("silence") || rec.includes("private") || rec.includes("retain")) {
+      raw.final_recommendation = "retain_private_silence";
+    }
   }
 
   const result = CriticOutputSchema.safeParse(raw);
