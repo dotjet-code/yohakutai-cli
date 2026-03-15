@@ -17,7 +17,8 @@ yohakutai-cli/
 │   ├── raw/             # 観測メモ (prep の入力)
 │   ├── generated/       # prep が生成した triad 入力 (タイムスタンプ別)
 │   ├── history/         # 公開済み投稿の履歴 (public_posts.json)
-│   └── outbox/          # publish mock の出力先 (approve 時のみ)
+│   ├── outbox/          # publish mock の出力先 (直接公開)
+│   └── review/          # 人間確認待ちの投稿キュー
 ├── persona/             # 余白体の人格定義 (YAML)
 ├── prompts/             # Writer / Critic / Revise / Prep の prompt テンプレート
 ├── runs/                # 実行ログ (JSON, gitignore 推奨)
@@ -27,7 +28,8 @@ yohakutai-cli/
 │   ├── compare-runs.ts  # run ログ比較ツール
 │   ├── generate-inputs.ts # 観測メモから triad 入力を生成
 │   ├── show-history.ts  # 公開履歴の表示
-│   └── show-outbox.ts   # outbox (publish mock) の表示
+│   ├── show-outbox.ts   # outbox (publish mock) の表示
+│   └── show-review.ts   # review queue の表示
 └── src/
     ├── writer.ts        # Writer: 投稿候補 3 本を生成
     ├── critic.ts        # Critic: 各候補を評価 (スコア + risk_flags)
@@ -37,6 +39,8 @@ yohakutai-cli/
     ├── saveRun.ts       # 実行ログの保存 + 公開履歴への追記
     ├── history.ts       # 公開履歴の読み書き
     ├── publish.ts       # Publish mock (outbox への書き出し)
+    ├── router.ts        # approve 後のルーティング (outbox / review)
+    ├── review.ts        # Review queue の読み書き
     ├── prep.ts          # 観測メモの構造化 (prep ロジック)
     ├── llm.ts           # LLM プロバイダ (mock / Anthropic / OpenAI)
     ├── types.ts         # Zod スキーマ + 型定義
@@ -178,6 +182,23 @@ npm run outbox    # outbox の一覧表示
 - 各ファイルに text, risk_flags, history_ref_count 等を含む
 - revise / silence では書き出されない
 - 将来の SNS API 連携時に `publish.ts` を差し替える想定
+
+### Review Queue
+
+approve されたが境界ケースの投稿は、outbox ではなく review queue に入る。
+
+```bash
+npm run review    # review queue の一覧表示
+```
+
+review に回る条件（1つでも該当すれば review）:
+- firstPassDecision が revise（改稿を経て approve された）
+- revise loop を通った
+- prep の `should_publish_today` が false
+- prep の `speakability_score` が 0.60 未満
+- 評価中に risk_flags が出ていた（最終的に解消されていても）
+
+outbox に直接行った場合のみ history に追記される。review に入ったものは history に追記されない。
 
 ### run ログの比較
 

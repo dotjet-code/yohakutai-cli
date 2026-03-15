@@ -4,8 +4,18 @@ import type { CycleResult } from "./runCycle.js";
 import { rootPath } from "./utils.js";
 import { appendToHistory } from "./history.js";
 import { publishMock } from "./publish.js";
+import { saveToReview } from "./review.js";
+import { decideRoute, type PrepHints, type RouteResult } from "./router.js";
 
-export function saveRun(result: CycleResult): string {
+export type SaveRunResult = {
+  runPath: string;
+  routeResult: RouteResult;
+};
+
+export function saveRun(
+  result: CycleResult,
+  prepHints?: PrepHints | null,
+): SaveRunResult {
   const dir = rootPath("runs");
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
@@ -17,21 +27,14 @@ export function saveRun(result: CycleResult): string {
   const fileName = `${ts}_${label}.json`;
   const filePath = path.join(dir, fileName);
 
-  // ケース別の期待値:
-  //   approve: 初稿で approve or revise どちらもあり得る → 最終は approve
-  //   revise:  初稿は revise に入りやすい入力 → 最終は approve or revise
-  //   silence: Writer が沈黙を選ぶ → 最終も沈黙
-  //
-  // firstPass は「この入力なら大体こうなる」程度のソフトな期待。
-  // final は「このケースの正常終了」。
   const expectedFirstPass: Record<string, string> = {
-    approve: "approve",                 // 初稿で通ることも revise を経ることもある
-    revise: "revise",                   // 初稿で revise に入りやすい
+    approve: "approve",
+    revise: "revise",
     silence: "retain_private_silence",
   };
   const expectedFinal: Record<string, string> = {
     approve: "approve",
-    revise: "revise",                   // 入力が厳しいため改稿後も revise に留まりうる
+    revise: "revise",
     silence: "retain_private_silence",
   };
 
@@ -56,11 +59,17 @@ export function saveRun(result: CycleResult): string {
 
   fs.writeFileSync(filePath, JSON.stringify(log, null, 2), "utf-8");
 
-  // Append to public post history if approved
-  appendToHistory(result, filePath);
+  // Route: outbox (+ history) or review or skip
+  const routeResult = decideRoute(result, prepHints);
 
-  // Publish mock (write to outbox if approved)
-  publishMock(result, filePath);
+  if (routeResult.route === "outbox") {
+    appendToHistory(result, filePath);
+    publishMock(result, filePath);
+  } else if (routeResult.route === "review") {
+    saveToReview(result, filePath, routeResult.reasons, prepHints);
+    // Do NOT append to history — awaiting human review
+  }
+  // "skip" = not approved, nothing to publish
 
-  return filePath;
+  return { runPath: filePath, routeResult };
 }

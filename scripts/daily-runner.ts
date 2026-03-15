@@ -134,10 +134,13 @@ async function main(): Promise<void> {
 
   // --- Phase 3: Save ---
   console.log(chalk.cyan("  [3/3] Save..."));
-  const logPath = saveRun(result);
+  const prepHints = {
+    speakability_score: as_.speakability_score,
+    should_publish_today: as_.should_publish_today,
+  };
+  const { runPath: logPath, routeResult } = saveRun(result, prepHints);
 
   const fd = result.finalDecision;
-  const approved = fd.finalDecision === "approve";
   const newHistoryCount = loadHistory().length;
   const historyAdded = newHistoryCount > historyCount;
 
@@ -168,6 +171,16 @@ async function main(): Promise<void> {
 
   if (result.revise) {
     console.log(`  revise:    ${chalk.yellow("yes")} → ${decisionColor(fd.finalDecision)}`);
+  }
+
+  // Route info
+  if (routeResult.route === "outbox") {
+    console.log(`  route:     ${chalk.green("outbox")} (direct publish)`);
+  } else if (routeResult.route === "review") {
+    console.log(`  route:     ${chalk.yellow("review")} (human check needed)`);
+    for (const reason of routeResult.reasons) {
+      console.log(`    → ${chalk.gray(reason)}`);
+    }
   }
 
   console.log(`  history:   ${historyAdded ? chalk.green(`+1 (${newHistoryCount} total)`) : chalk.gray(`unchanged (${newHistoryCount})`)}`);

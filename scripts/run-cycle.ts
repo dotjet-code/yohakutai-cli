@@ -163,7 +163,7 @@ async function main(): Promise<void> {
   }
 
   // Save run log
-  const logPath = saveRun(result);
+  const { runPath: logPath } = saveRun(result);
   divider("Run Log");
   console.log(`  Saved: ${chalk.gray(logPath)}`);
 

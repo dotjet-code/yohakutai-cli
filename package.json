@@ -13,6 +13,7 @@
     "from-raw": "tsx scripts/run-from-raw.ts",
     "history": "tsx scripts/show-history.ts",
     "outbox": "tsx scripts/show-outbox.ts",
+    "review": "tsx scripts/show-review.ts",
     "compare": "tsx scripts/compare-runs.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },

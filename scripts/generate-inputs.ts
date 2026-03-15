@@ -116,7 +116,7 @@ async function main(): Promise<void> {
 
     resetMockState();
     const result = await runCycle(undefined, inputs);
-    const logPath = saveRun(result);
+    const { runPath: logPath } = saveRun(result);
 
     console.log(chalk.gray("─".repeat(60)));
     console.log(chalk.bold.cyan(" Triad Result"));
