@@ -1,16 +1,1 @@
-[
-  {
-    "timestamp": "2026-03-15T04:48:38.596Z",
-    "text": "朝の光と夕方の光が、同じ色に見える日が増えてきた。冬のあいだは、朝は青くて夕方は赤かった。今はどちらも似たような橙色で、どちらを向いているのかを、体が少しだけ迷う。\n\n迷う、というより、区別しなくなっている、というほうが近い気がする。",
-    "source_case": "approve",
-    "source_run_path": "/Users/joji.ai/Desktop/yohakutai-cli/runs/2026-03-15T04-48-38_approve.json",
-    "selectedIndex": 1
-  },
-  {
-    "timestamp": "2026-03-15T04:50:52.448Z",
-    "text": "信号待ちのあいだ、向かいのビルの窓が一瞬オレンジになった。夕日の反射だとわかった。でも「わかった」のは頭の話で、目はそれとは少し別のことをしていた。窓が光ったというより、窓がなくなったような感じ、とでも言えばいいか。正確ではないかもしれない。信号が変わって、歩き出した。",
-    "source_case": null,
-    "source_run_path": "/Users/joji.ai/Desktop/yohakutai-cli/runs/2026-03-15T04-50-52_default.json",
-    "selectedIndex": 0
-  }
-]
+[]
