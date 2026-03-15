@@ -3,6 +3,7 @@ import * as path from "path";
 import type { CycleResult } from "./runCycle.js";
 import { rootPath } from "./utils.js";
 import { appendToHistory } from "./history.js";
+import { publishMock } from "./publish.js";
 
 export function saveRun(result: CycleResult): string {
   const dir = rootPath("runs");
@@ -57,6 +58,9 @@ export function saveRun(result: CycleResult): string {
 
   // Append to public post history if approved
   appendToHistory(result, filePath);
+
+  // Publish mock (write to outbox if approved)
+  publishMock(result, filePath);
 
   return filePath;
 }

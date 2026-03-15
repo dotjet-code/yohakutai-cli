@@ -16,7 +16,8 @@ yohakutai-cli/
 │   │   └── silence/     #   Writer が沈黙を選ぶケース
 │   ├── raw/             # 観測メモ (prep の入力)
 │   ├── generated/       # prep が生成した triad 入力 (タイムスタンプ別)
-│   └── history/         # 公開済み投稿の履歴 (public_posts.json)
+│   ├── history/         # 公開済み投稿の履歴 (public_posts.json)
+│   └── outbox/          # publish mock の出力先 (approve 時のみ)
 ├── persona/             # 余白体の人格定義 (YAML)
 ├── prompts/             # Writer / Critic / Revise / Prep の prompt テンプレート
 ├── runs/                # 実行ログ (JSON, gitignore 推奨)
@@ -25,7 +26,8 @@ yohakutai-cli/
 │   ├── run-from-raw.ts  # raw → prep → triad 一気通貫
 │   ├── compare-runs.ts  # run ログ比較ツール
 │   ├── generate-inputs.ts # 観測メモから triad 入力を生成
-│   └── show-history.ts  # 公開履歴の表示
+│   ├── show-history.ts  # 公開履歴の表示
+│   └── show-outbox.ts   # outbox (publish mock) の表示
 └── src/
     ├── writer.ts        # Writer: 投稿候補 3 本を生成
     ├── critic.ts        # Critic: 各候補を評価 (スコア + risk_flags)
@@ -34,6 +36,7 @@ yohakutai-cli/
     ├── runCycle.ts      # Triad 全体のオーケストレーション
     ├── saveRun.ts       # 実行ログの保存 + 公開履歴への追記
     ├── history.ts       # 公開履歴の読み書き
+    ├── publish.ts       # Publish mock (outbox への書き出し)
     ├── prep.ts          # 観測メモの構造化 (prep ロジック)
     ├── llm.ts           # LLM プロバイダ (mock / Anthropic / OpenAI)
     ├── types.ts         # Zod スキーマ + 型定義
@@ -162,6 +165,19 @@ npm run history
 - `npm run prep` / `npm run from-raw` で `--posts` を省略すると、この履歴の直近5件が `recent_public_posts` として triad に渡される
 - `--posts <file>` を明示すると履歴より優先される
 - 履歴が空でも正常動作する
+
+### Outbox (publish mock)
+
+approve された投稿がダミーの出力先に書き出される。本番 SNS には送らない。
+
+```bash
+npm run outbox    # outbox の一覧表示
+```
+
+- `data/outbox/<timestamp>.json` に approve 時のみ保存
+- 各ファイルに text, risk_flags, history_ref_count 等を含む
+- revise / silence では書き出されない
+- 将来の SNS API 連携時に `publish.ts` を差し替える想定
 
 ### run ログの比較
 
