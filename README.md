@@ -15,21 +15,26 @@ yohakutai-cli/
 │   │   ├── revise/      #   初稿で revise に入りやすいケース
 │   │   └── silence/     #   Writer が沈黙を選ぶケース
 │   ├── raw/             # 観測メモ (prep の入力)
-│   └── generated/       # prep が生成した triad 入力 (タイムスタンプ別)
+│   ├── generated/       # prep が生成した triad 入力 (タイムスタンプ別)
+│   └── history/         # 公開済み投稿の履歴 (public_posts.json)
 ├── persona/             # 余白体の人格定義 (YAML)
 ├── prompts/             # Writer / Critic / Revise / Prep の prompt テンプレート
 ├── runs/                # 実行ログ (JSON, gitignore 推奨)
 ├── scripts/
 │   ├── run-cycle.ts     # メイン実行スクリプト
+│   ├── run-from-raw.ts  # raw → prep → triad 一気通貫
 │   ├── compare-runs.ts  # run ログ比較ツール
-│   └── generate-inputs.ts # 観測メモから triad 入力を生成
+│   ├── generate-inputs.ts # 観測メモから triad 入力を生成
+│   └── show-history.ts  # 公開履歴の表示
 └── src/
     ├── writer.ts        # Writer: 投稿候補 3 本を生成
     ├── critic.ts        # Critic: 各候補を評価 (スコア + risk_flags)
     ├── reviser.ts       # Reviser: 批評を受けて 1 回だけ改稿
     ├── scoring.ts       # Decision: approve / revise / silence を判定
     ├── runCycle.ts      # Triad 全体のオーケストレーション
-    ├── saveRun.ts       # 実行ログの保存
+    ├── saveRun.ts       # 実行ログの保存 + 公開履歴への追記
+    ├── history.ts       # 公開履歴の読み書き
+    ├── prep.ts          # 観測メモの構造化 (prep ロジック)
     ├── llm.ts           # LLM プロバイダ (mock / Anthropic / OpenAI)
     ├── types.ts         # Zod スキーマ + 型定義
     ├── loadInputs.ts    # テストケースデータの読み込み
@@ -96,7 +101,7 @@ data/generated/2026-03-15T03-36-43/
 ├── world_state.json          # triad 互換
 ├── assimilation.json         # triad 互換
 ├── private_notebook.json     # triad 互換
-├── recent_public_posts.json  # triad 互換 (--posts 指定 or 空)
+├── recent_public_posts.json  # triad 互換 (--posts 指定 or 履歴から自動)
 └── prep_meta.json            # enriched メタデータ (topic_cluster, scores 等)
 ```
 
@@ -119,6 +124,20 @@ npm run cycle:silence      # silence ケース
 ```
 
 各実行は `runs/` に JSON ログを保存する。
+`finalDecision=approve` の場合、公開テキストが `data/history/public_posts.json` に自動追記される。
+
+### 公開履歴の確認
+
+```bash
+npm run history
+```
+
+#### 公開履歴の仕組み
+
+- `data/history/public_posts.json` に approve された投稿が蓄積される
+- `npm run prep` / `npm run from-raw` で `--posts` を省略すると、この履歴の直近5件が `recent_public_posts` として triad に渡される
+- `--posts <file>` を明示すると履歴より優先される
+- 履歴が空でも正常動作する
 
 ### run ログの比較
 

@@ -2,6 +2,7 @@ import * as fs from "fs";
 import * as path from "path";
 import type { CycleResult } from "./runCycle.js";
 import { rootPath } from "./utils.js";
+import { appendToHistory } from "./history.js";
 
 export function saveRun(result: CycleResult): string {
   const dir = rootPath("runs");
@@ -53,5 +54,9 @@ export function saveRun(result: CycleResult): string {
   };
 
   fs.writeFileSync(filePath, JSON.stringify(log, null, 2), "utf-8");
+
+  // Append to public post history if approved
+  appendToHistory(result, filePath);
+
   return filePath;
 }

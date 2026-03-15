@@ -3,6 +3,7 @@ import * as path from "path";
 import { loadPersona } from "./loadPersona.js";
 import { generateJson } from "./llm.js";
 import { readTextFile, fillTemplate, rootPath } from "./utils.js";
+import { historyToRecentPosts } from "./history.js";
 import type {
   WorldState,
   Assimilation,
@@ -109,13 +110,13 @@ export async function runPrep(opts: {
   saveJson(path.join(outDir, "assimilation.json"), triadAssimilation);
   saveJson(path.join(outDir, "private_notebook.json"), triadNotebook);
 
-  // Recent public posts
+  // Recent public posts: explicit file > history > empty
   let recentPosts: RecentPublicPosts;
   if (opts.postsPath) {
     const raw = fs.readFileSync(path.resolve(opts.postsPath), "utf-8");
     recentPosts = JSON.parse(raw) as RecentPublicPosts;
   } else {
-    recentPosts = { posts: [] };
+    recentPosts = historyToRecentPosts();
   }
   saveJson(path.join(outDir, "recent_public_posts.json"), recentPosts);
 
