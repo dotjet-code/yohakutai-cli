@@ -188,6 +188,38 @@ async function main(): Promise<void> {
   console.log(chalk.gray("─".repeat(50)));
   console.log(`  run:       ${chalk.gray(logPath)}`);
   console.log(`  prep:      ${chalk.gray(outDir)}`);
+
+  // Save daily summary entry
+  const summaryDir = rootPath("runs", "daily");
+  if (!fs.existsSync(summaryDir)) fs.mkdirSync(summaryDir, { recursive: true });
+
+  const allFlags = new Set<string>();
+  for (const c of result.criticOutputs) {
+    for (const f of c.risk_flags) allFlags.add(f.split(":")[0].trim());
+  }
+  if (result.revise) {
+    for (const f of result.revise.originalCritic.risk_flags) allFlags.add(f.split(":")[0].trim());
+    for (const f of result.revise.revisedCritic.risk_flags) allFlags.add(f.split(":")[0].trim());
+  }
+
+  const summaryEntry = {
+    timestamp: new Date().toISOString(),
+    input: inputName,
+    tier: routeResult.tier,
+    action: publishResult.action,
+    finalDecision: fd.finalDecision,
+    firstPassDecision: result.firstPassDecision.finalDecision,
+    selectedIndex: fd.selectedIndex,
+    revise: !!result.revise,
+    riskFlags: [...allFlags],
+    historyAppended: publishResult.historyAppended,
+    runPath: logPath,
+  };
+
+  const summaryTs = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+  const summaryPath = path.join(summaryDir, `${summaryTs}.json`);
+  fs.writeFileSync(summaryPath, JSON.stringify(summaryEntry, null, 2), "utf-8");
+  console.log(`  summary:   ${chalk.gray(summaryPath)}`);
   console.log();
 }
 

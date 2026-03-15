@@ -221,6 +221,31 @@ DELAY_MINUTES=0             # 投稿前の待機時間（分）
 
 `AUTO_PUBLISH=false` (デフォルト) では green の投稿も outbox に保存するだけで実際の投稿はしない。`publisher.ts` を差し替えることで SNS API に接続する。
 
+#### 高頻度テストモード
+
+検証用アカウントで yellow も自動投稿し、データを早く集める設定:
+
+```bash
+USE_TEST_ACCOUNT=true AUTO_PUBLISH=true npm run daily -- --input data/raw/sample-note.md
+```
+
+```env
+USE_TEST_ACCOUNT=true       # テストアカウント
+AUTO_PUBLISH=true           # 自動投稿有効
+MAX_POSTS_PER_DAY=10        # 1日10件まで
+MIN_POST_INTERVAL_MINUTES=20 # 20分間隔
+DELAY_MINUTES=2             # 投稿前2分待機
+AUTO_REPLY=false            # 返信は無効
+```
+
+| Tier | main account | test account |
+|------|-------------|-------------|
+| green | outbox + history | **published** + history |
+| yellow | review queue | **published** + history |
+| red | skip | skip |
+
+daily summary は `runs/daily/<timestamp>.json` に保存される。
+
 ### run ログの比較
 
 ```bash

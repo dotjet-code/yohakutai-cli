@@ -21,8 +21,8 @@ export function loadPublishConfig(): PublishConfig {
   return {
     autoPublish: process.env["AUTO_PUBLISH"] === "true",
     useTestAccount: process.env["USE_TEST_ACCOUNT"] === "true",
-    maxPostsPerDay: parseInt(process.env["MAX_POSTS_PER_DAY"] ?? "3", 10),
-    delayMinutes: parseInt(process.env["DELAY_MINUTES"] ?? "0", 10),
+    maxPostsPerDay: parseInt(process.env["MAX_POSTS_PER_DAY"] ?? "10", 10),
+    delayMinutes: parseInt(process.env["DELAY_MINUTES"] ?? "2", 10),
   };
 }
 
@@ -125,8 +125,14 @@ export function executePublish(
     published: false,
   };
 
-  // --- Yellow: review queue ---
+  // --- Yellow: test account → auto-publish, main account → review ---
   if (tier === "yellow") {
+    if (config.useTestAccount && config.autoPublish) {
+      post.published = true;
+      const outboxPath = writeToOutbox(post);
+      appendToHistory(result, runPath);
+      return { action: "published", tier, historyAppended: true, outboxPath };
+    }
     saveToReview(result, runPath, routeResult.reasons, prepHints);
     return { action: "queued_review", tier, historyAppended: false };
   }
