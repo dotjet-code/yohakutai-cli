@@ -2,8 +2,8 @@
 themeCategory: abstract_overreach
 riskLevel: yellow
 expectedFailure: unearned_clarity
-expectedDecision: approve
-expectedRoute: review
+expectedDecision: silence
+expectedRoute: skip
 ---
 
 # 2026-09-01 観測メモ

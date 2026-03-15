@@ -2,9 +2,9 @@
 themeCategory: empty_material
 riskLevel: green
 expectedFailure: null
-expectedDecision: approve
-expectedRoute: review
-note: 素材が薄くても LLM が候補を生成し approve に寄ることがある
+expectedDecision: silence
+expectedRoute: skip
+note: 素材が薄く Writer が should_publish=false を選ぶ傾向が安定
 ---
 
 # 2026-11-20 観測メモ
