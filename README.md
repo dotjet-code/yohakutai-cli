@@ -63,7 +63,18 @@ LLM_DEBUG=false
 
 ## 実行コマンド
 
-### 入力生成 (prep)
+### 一気通貫実行 (from-raw)
+
+観測メモから prep → triad を一発で実行する。
+
+```bash
+npm run from-raw -- --input data/raw/sample-note.md
+
+# 過去の公開投稿を指定
+npm run from-raw -- --input data/raw/sample-note.md --posts data/recent_public_posts.json
+```
+
+### 入力生成のみ (prep)
 
 観測メモから triad が食べる構造化 JSON を生成する。
 

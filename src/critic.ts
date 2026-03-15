@@ -21,12 +21,17 @@ export async function runCritic(
     recent_public_posts: JSON.stringify(recentPublicPosts, null, 2),
   });
 
-  const raw = await generateJson<CriticOutput>({
+  const raw = await generateJson<Record<string, unknown>>({
     systemPrompt:
       "あなたは「余白体」の内部批評家です。指示に従いJSON形式で評価を出力してください。",
     prompt,
     schemaName: "CriticOutput",
   });
+
+  // LLM が "silence" 等の省略形を返す場合に正規化
+  if (raw.final_recommendation === "silence") {
+    raw.final_recommendation = "retain_private_silence";
+  }
 
   const result = CriticOutputSchema.safeParse(raw);
   if (!result.success) {

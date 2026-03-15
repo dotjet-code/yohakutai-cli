@@ -9,6 +9,7 @@
     "cycle:revise": "tsx scripts/run-cycle.ts revise",
     "cycle:silence": "tsx scripts/run-cycle.ts silence",
     "prep": "tsx scripts/generate-inputs.ts",
+    "from-raw": "tsx scripts/run-from-raw.ts",
     "compare": "tsx scripts/compare-runs.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
