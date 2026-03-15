@@ -9,16 +9,20 @@ Writer（執筆）→ Critic（批評）→ Decision（判定）の 3 段階（D
 
 ```
 yohakutai-cli/
-├── data/cases/          # テストケース入力データ
-│   ├── approve/         #   初稿 or 改稿後に approve されるケース
-│   ├── revise/          #   初稿で revise に入りやすいケース
-│   └── silence/         #   Writer が沈黙を選ぶケース
+├── data/
+│   ├── cases/           # テストケース入力データ
+│   │   ├── approve/     #   初稿 or 改稿後に approve されるケース
+│   │   ├── revise/      #   初稿で revise に入りやすいケース
+│   │   └── silence/     #   Writer が沈黙を選ぶケース
+│   ├── raw/             # 観測メモ (prep の入力)
+│   └── generated/       # prep が生成した triad 入力 (タイムスタンプ別)
 ├── persona/             # 余白体の人格定義 (YAML)
-├── prompts/             # Writer / Critic / Revise の prompt テンプレート
+├── prompts/             # Writer / Critic / Revise / Prep の prompt テンプレート
 ├── runs/                # 実行ログ (JSON, gitignore 推奨)
 ├── scripts/
 │   ├── run-cycle.ts     # メイン実行スクリプト
-│   └── compare-runs.ts  # run ログ比較ツール
+│   ├── compare-runs.ts  # run ログ比較ツール
+│   └── generate-inputs.ts # 観測メモから triad 入力を生成
 └── src/
     ├── writer.ts        # Writer: 投稿候補 3 本を生成
     ├── critic.ts        # Critic: 各候補を評価 (スコア + risk_flags)
@@ -59,6 +63,41 @@ LLM_DEBUG=false
 
 ## 実行コマンド
 
+### 入力生成 (prep)
+
+観測メモから triad が食べる構造化 JSON を生成する。
+
+```bash
+# 基本: メモから入力JSONを生成
+npm run prep -- --input data/raw/sample-note.md
+
+# 生成後にそのまま triad を実行
+npm run prep -- --input data/raw/sample-note.md --run
+
+# 過去の公開投稿を指定 (novelty 判定に使われる)
+npm run prep -- --input data/raw/sample-note.md --posts data/recent_public_posts.json
+```
+
+生成物は `data/generated/<timestamp>/` に保存される:
+
+```
+data/generated/2026-03-15T03-36-43/
+├── world_state.json          # triad 互換
+├── assimilation.json         # triad 互換
+├── private_notebook.json     # triad 互換
+├── recent_public_posts.json  # triad 互換 (--posts 指定 or 空)
+└── prep_meta.json            # enriched メタデータ (topic_cluster, scores 等)
+```
+
+`prep_meta.json` には triad 互換フィールドに加えて以下が含まれる:
+
+- `topic_cluster` — メモから抽出したトピック群
+- `relevance_score` — 余白体にとっての投稿価値 (0.0〜1.0)
+- `speakability_score` — 素材が投稿になりうる度合い (0.0〜1.0)
+- `should_publish_today` — 今日投稿すべきかの判断
+- `emotional_signal` — 感情の方向性
+- `meaning_summary` — 観測の意味の要約
+
 ### サイクル実行
 
 ```bash
@@ -87,6 +126,23 @@ npm run compare -- runs/old_approve.json runs/new_approve.json
 - 5 種類のスコア (voice, coherence, novelty, dignity, public)
 - `risk_flags` の差分
 - 設計意図とのズレを検出する Warning
+
+## パイプライン全体像
+
+```
+観測メモ (raw text)
+  │
+  ▼
+Prep (generate-inputs.ts)  ← 観測メモを構造化
+  │
+  ├── world_state.json
+  ├── assimilation.json
+  ├── private_notebook.json
+  └── recent_public_posts.json
+        │
+        ▼
+     Triad (run-cycle.ts)
+```
 
 ## Decision Triad の動き
 
@@ -138,6 +194,7 @@ Decision (scoring.ts)
 - [x] 実 API 対応 (Anthropic / OpenAI)
 - [x] Run ログ保存 + compare-runs ツール
 - [x] expectedFirstPass / expectedFinal による設計意図チェック
+- [x] Prep CLI (観測メモ → triad 入力の自動生成)
 - [ ] 自動テスト (`npm run test` を mock ベースの CI テストに置き換え)
 - [ ] 改稿前後のスコア delta / risk_flags 解消率の可視化
 - [ ] 実 API での revise ケース安定化 (prompt 調整)
