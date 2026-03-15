@@ -93,7 +93,7 @@ async function main(): Promise<void> {
     speakability_score: as_.speakability_score,
     should_publish_today: as_.should_publish_today,
   };
-  const { runPath: logPath, routeResult } = saveRun(result, prepHints);
+  const { runPath: logPath } = saveRun(result, prepHints);
 
   // --- Summary ---
   console.log(chalk.gray("\n" + "─".repeat(60)));

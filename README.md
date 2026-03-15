@@ -200,6 +200,27 @@ review に回る条件（1つでも該当すれば review）:
 
 outbox に直接行った場合のみ history に追記される。review に入ったものは history に追記されない。
 
+### Limited Production Mode
+
+3段階のティアで投稿の安全度を分類する。
+
+| Tier | 条件 | 動作 |
+|------|------|------|
+| **green** | approve, firstPass=approve, revise なし, flags なし | outbox → history 追記 |
+| **yellow** | approve だが revise 経由 / flags あり / speakability 低 | review queue (history 追記なし) |
+| **red** | silence / revise で止まった | skip (何もしない) |
+
+`.env` で制御:
+
+```env
+AUTO_PUBLISH=false          # true: green を実際に投稿 (将来の SNS 連携用)
+USE_TEST_ACCOUNT=false      # true: テストアカウント使用
+MAX_POSTS_PER_DAY=3         # 1日の最大投稿数
+DELAY_MINUTES=0             # 投稿前の待機時間（分）
+```
+
+`AUTO_PUBLISH=false` (デフォルト) では green の投稿も outbox に保存するだけで実際の投稿はしない。`publisher.ts` を差し替えることで SNS API に接続する。
+
 ### run ログの比較
 
 ```bash

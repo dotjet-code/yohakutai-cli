@@ -138,7 +138,7 @@ async function main(): Promise<void> {
     speakability_score: as_.speakability_score,
     should_publish_today: as_.should_publish_today,
   };
-  const { runPath: logPath, routeResult } = saveRun(result, prepHints);
+  const { runPath: logPath, routeResult, publishResult } = saveRun(result, prepHints);
 
   const fd = result.finalDecision;
   const newHistoryCount = loadHistory().length;
@@ -173,11 +173,12 @@ async function main(): Promise<void> {
     console.log(`  revise:    ${chalk.yellow("yes")} → ${decisionColor(fd.finalDecision)}`);
   }
 
-  // Route info
-  if (routeResult.route === "outbox") {
-    console.log(`  route:     ${chalk.green("outbox")} (direct publish)`);
-  } else if (routeResult.route === "review") {
-    console.log(`  route:     ${chalk.yellow("review")} (human check needed)`);
+  // Tier + action
+  const tierColor = routeResult.tier === "green" ? chalk.green
+    : routeResult.tier === "yellow" ? chalk.yellow
+    : chalk.red;
+  console.log(`  tier:      ${tierColor(routeResult.tier)} → ${publishResult.action}`);
+  if (routeResult.reasons.length > 0) {
     for (const reason of routeResult.reasons) {
       console.log(`    → ${chalk.gray(reason)}`);
     }

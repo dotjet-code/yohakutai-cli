@@ -2,14 +2,13 @@ import * as fs from "fs";
 import * as path from "path";
 import type { CycleResult } from "./runCycle.js";
 import { rootPath } from "./utils.js";
-import { appendToHistory } from "./history.js";
-import { publishMock } from "./publish.js";
-import { saveToReview } from "./review.js";
 import { decideRoute, type PrepHints, type RouteResult } from "./router.js";
+import { executePublish, loadPublishConfig, type PublishResult } from "./publisher.js";
 
 export type SaveRunResult = {
   runPath: string;
   routeResult: RouteResult;
+  publishResult: PublishResult;
 };
 
 export function saveRun(
@@ -59,17 +58,10 @@ export function saveRun(
 
   fs.writeFileSync(filePath, JSON.stringify(log, null, 2), "utf-8");
 
-  // Route: outbox (+ history) or review or skip
+  // Route and publish
   const routeResult = decideRoute(result, prepHints);
+  const config = loadPublishConfig();
+  const publishResult = executePublish(result, routeResult, filePath, config, prepHints);
 
-  if (routeResult.route === "outbox") {
-    appendToHistory(result, filePath);
-    publishMock(result, filePath);
-  } else if (routeResult.route === "review") {
-    saveToReview(result, filePath, routeResult.reasons, prepHints);
-    // Do NOT append to history — awaiting human review
-  }
-  // "skip" = not approved, nothing to publish
-
-  return { runPath: filePath, routeResult };
+  return { runPath: filePath, routeResult, publishResult };
 }

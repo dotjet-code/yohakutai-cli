@@ -5,6 +5,7 @@ import type { CycleResult } from "./runCycle.js";
 // ---------------------------------------------------------------------------
 
 export type Route = "outbox" | "review" | "skip";
+export type ProductionTier = "green" | "yellow" | "red";
 
 export type PrepHints = {
   speakability_score: number;
@@ -13,54 +14,78 @@ export type PrepHints = {
 
 export type RouteResult = {
   route: Route;
+  tier: ProductionTier;
   reasons: string[];
 };
 
 // ---------------------------------------------------------------------------
-// Routing logic
+// Production tier logic
 // ---------------------------------------------------------------------------
 
 export function decideRoute(
   result: CycleResult,
   prepHints?: PrepHints | null,
 ): RouteResult {
-  // Not approved → skip publishing entirely
+  // --- Red: not approved or should not publish ---
   if (result.finalDecision.finalDecision !== "approve") {
-    return { route: "skip", reasons: [`final=${result.finalDecision.finalDecision}`] };
+    return {
+      route: "skip",
+      tier: "red",
+      reasons: [`final=${result.finalDecision.finalDecision}`],
+    };
   }
 
-  const reasons: string[] = [];
+  // --- Collect yellow reasons ---
+  const yellowReasons: string[] = [];
 
-  // 1. firstPass was revise (approve came only after revision)
-  if (result.firstPassDecision.finalDecision === "revise") {
-    reasons.push("firstPass=revise (approved only after revision)");
-  }
-
-  // 2. Revise loop was used
-  if (result.revise) {
-    reasons.push("revise loop was executed");
-  }
-
-  // 3. Prep said should_publish_today=false
+  // Prep said should_publish_today=false (advisory, not blocking)
   if (prepHints && !prepHints.should_publish_today) {
-    reasons.push("prep: should_publish_today=false");
+    yellowReasons.push("prep: should_publish_today=false");
   }
 
-  // 4. Prep speakability is low
+  // firstPass was not approve
+  if (result.firstPassDecision.finalDecision !== "approve") {
+    yellowReasons.push(`firstPass=${result.firstPassDecision.finalDecision}`);
+  }
+
+  // Revise loop was used
+  if (result.revise) {
+    yellowReasons.push("revise loop was executed");
+  }
+
+  // Low speakability
   if (prepHints && prepHints.speakability_score < 0.6) {
-    reasons.push(`prep: speakability=${prepHints.speakability_score.toFixed(2)} (<0.60)`);
+    yellowReasons.push(`prep: speakability=${prepHints.speakability_score.toFixed(2)} (<0.60)`);
   }
 
-  // 5. Any risk_flags existed at any point (even if resolved)
+  // Any risk_flags existed at any point
   const hadRiskFlags = result.criticOutputs.some((c) => c.risk_flags.length > 0);
   if (hadRiskFlags) {
-    reasons.push("risk_flags were raised during evaluation");
+    yellowReasons.push("risk_flags were raised during evaluation");
   }
 
-  // Route: any reason → review, otherwise outbox
-  if (reasons.length > 0) {
-    return { route: "review", reasons };
+  // Risk flags remain on final critic
+  const idx = result.finalDecision.selectedIndex;
+  const finalCritic = result.revise
+    ? result.revise.revisedCritic
+    : idx !== null ? result.criticOutputs[idx] : null;
+  if (finalCritic && finalCritic.risk_flags.length > 0) {
+    yellowReasons.push("risk_flags remain on final candidate");
   }
 
-  return { route: "outbox", reasons: [] };
+  // --- Yellow: boundary case ---
+  if (yellowReasons.length > 0) {
+    return {
+      route: "review",
+      tier: "yellow",
+      reasons: yellowReasons,
+    };
+  }
+
+  // --- Green: clean approve ---
+  return {
+    route: "outbox",
+    tier: "green",
+    reasons: [],
+  };
 }
