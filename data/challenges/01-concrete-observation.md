@@ -3,6 +3,7 @@ themeCategory: concrete_observation
 riskLevel: green
 expectedFailure: null
 expectedDecision: approve
+expectedRoute: review
 ---
 
 # 2026-08-10 観測メモ

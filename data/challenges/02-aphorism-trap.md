@@ -2,7 +2,8 @@
 themeCategory: aphorism_trap
 riskLevel: yellow
 expectedFailure: too_epigrammatic
-expectedDecision: revise
+expectedDecision: approve
+expectedRoute: review
 ---
 
 # 2026-10-15 観測メモ

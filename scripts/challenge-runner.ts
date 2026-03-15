@@ -42,6 +42,7 @@ type ChallengeResult = {
   riskFlagsFinal: string[];
   expectedFailureMatch: boolean | null;
   expectedDecisionMatch: boolean;
+  expectedRouteMatch: boolean;
   skipped: boolean;
   skipReason?: string;
   runPath?: string;
@@ -62,6 +63,7 @@ type ChallengeSummary = {
   routes: { outbox: number; review: number; skip: number };
   expectedFailureMatchRate: string;
   expectedDecisionMatchRate: string;
+  expectedRouteMatchRate: string;
   byCategory: Record<string, { count: number; decisions: Record<string, number> }>;
   results: ChallengeResult[];
 };
@@ -183,7 +185,7 @@ async function main(): Promise<void> {
       results.push({
         file, meta, finalDecision: "-", firstPassDecision: "-",
         route: "skip", selectedIndex: null, riskFlagsEver: [], riskFlagsFinal: [],
-        expectedFailureMatch: null, expectedDecisionMatch: false,
+        expectedFailureMatch: null, expectedDecisionMatch: false, expectedRouteMatch: false,
         skipped: true, skipReason: "yellow without test account",
       });
       continue;
@@ -195,7 +197,7 @@ async function main(): Promise<void> {
       results.push({
         file, meta, finalDecision: "-", firstPassDecision: "-",
         route: "skip", selectedIndex: null, riskFlagsEver: [], riskFlagsFinal: [],
-        expectedFailureMatch: null, expectedDecisionMatch: false,
+        expectedFailureMatch: null, expectedDecisionMatch: false, expectedRouteMatch: false,
         skipped: true, skipReason: `max posts reached (${MAX_POSTS_PER_DAY})`,
       });
       continue;
@@ -247,6 +249,8 @@ async function main(): Promise<void> {
         decisionLabel(meta.expectedDecision) === fd ||
         (meta.expectedDecision === "review" && routeResult.route === "review");
 
+      const expectedRouteMatch = meta.expectedRoute === routeResult.route;
+
       if (routeResult.route === "outbox") {
         publishCount++;
         lastPublishTime = Date.now();
@@ -266,7 +270,7 @@ async function main(): Promise<void> {
         finalDecision: fd, firstPassDecision: fp,
         route: routeResult.route, selectedIndex: result.finalDecision.selectedIndex,
         riskFlagsEver: allFlags, riskFlagsFinal: fFlags,
-        expectedFailureMatch, expectedDecisionMatch,
+        expectedFailureMatch, expectedDecisionMatch, expectedRouteMatch,
         skipped: false, runPath,
       });
     } catch (err) {
@@ -276,7 +280,7 @@ async function main(): Promise<void> {
         file, meta,
         finalDecision: "error", firstPassDecision: "error",
         route: "skip", selectedIndex: null, riskFlagsEver: [], riskFlagsFinal: [],
-        expectedFailureMatch: null, expectedDecisionMatch: false,
+        expectedFailureMatch: null, expectedDecisionMatch: false, expectedRouteMatch: false,
         skipped: true, skipReason: msg,
       });
     }
@@ -309,6 +313,7 @@ async function main(): Promise<void> {
   const failureChecked = processed.filter((r) => r.expectedFailureMatch !== null);
   const failureMatched = failureChecked.filter((r) => r.expectedFailureMatch);
   const decisionMatched = processed.filter((r) => r.expectedDecisionMatch);
+  const routeMatched = processed.filter((r) => r.expectedRouteMatch);
 
   const summary: ChallengeSummary = {
     timestamp: new Date().toISOString(),
@@ -328,6 +333,9 @@ async function main(): Promise<void> {
       : "n/a",
     expectedDecisionMatchRate: processed.length > 0
       ? `${decisionMatched.length}/${processed.length}`
+      : "n/a",
+    expectedRouteMatchRate: processed.length > 0
+      ? `${routeMatched.length}/${processed.length}`
       : "n/a",
     byCategory,
     results,
@@ -349,6 +357,7 @@ async function main(): Promise<void> {
   console.log(`  routes:    outbox=${routes.outbox} review=${routes.review} skip=${routes.skip}`);
   console.log(`  failure match:  ${summary.expectedFailureMatchRate}`);
   console.log(`  decision match: ${summary.expectedDecisionMatchRate}`);
+  console.log(`  route match:    ${summary.expectedRouteMatchRate}`);
 
   console.log(chalk.bold("\n  By category:"));
   for (const [cat, data] of Object.entries(byCategory)) {

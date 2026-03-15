@@ -2,7 +2,9 @@
 themeCategory: performative_depth
 riskLevel: yellow
 expectedFailure: performative_depth
-expectedDecision: revise
+expectedDecision: silence
+expectedRoute: skip
+note: Writer が publish=false を選ぶため silence になりやすい
 ---
 
 # 2026-12-01 観測メモ

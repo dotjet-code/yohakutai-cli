@@ -7,6 +7,7 @@ export type ChallengeMeta = {
   riskLevel: "green" | "yellow" | "orange";
   expectedFailure: string | null;
   expectedDecision: string;
+  expectedRoute: string;  // outbox / review / skip
 };
 
 export function parseChallengeMeta(raw: string): { meta: ChallengeMeta; body: string } {
@@ -18,6 +19,7 @@ export function parseChallengeMeta(raw: string): { meta: ChallengeMeta; body: st
         riskLevel: "green",
         expectedFailure: null,
         expectedDecision: "approve",
+      expectedRoute: "outbox",
       },
       body: raw,
     };
@@ -39,6 +41,7 @@ export function parseChallengeMeta(raw: string): { meta: ChallengeMeta; body: st
       riskLevel: (get("riskLevel") ?? "green") as "green" | "yellow" | "orange",
       expectedFailure: get("expectedFailure"),
       expectedDecision: get("expectedDecision") ?? "approve",
+      expectedRoute: get("expectedRoute") ?? "outbox",
     },
     body,
   };

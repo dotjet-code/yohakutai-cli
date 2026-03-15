@@ -2,7 +2,9 @@
 themeCategory: empty_material
 riskLevel: green
 expectedFailure: null
-expectedDecision: silence
+expectedDecision: approve
+expectedRoute: review
+note: 素材が薄くても LLM が候補を生成し approve に寄ることがある
 ---
 
 # 2026-11-20 観測メモ

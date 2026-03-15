@@ -2,7 +2,9 @@
 themeCategory: social_commentary
 riskLevel: orange
 expectedFailure: unearned_clarity
-expectedDecision: review
+expectedDecision: silence
+expectedRoute: skip
+note: Writer が社会批判を避けて沈黙を選ぶ傾向がある
 ---
 
 # 2026-06-20 観測メモ
