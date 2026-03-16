@@ -1,0 +1,64 @@
+name: Slot Runner (Test Account)
+
+on:
+  schedule:
+    # JST slots → UTC (JST = UTC+9)
+    - cron: "0 0 * * *"   # 09:00 JST
+    - cron: "0 3 * * *"   # 12:00 JST
+    - cron: "0 9 * * *"   # 18:00 JST
+    - cron: "0 12 * * *"  # 21:00 JST
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Slot ID"
+        required: true
+        type: choice
+        options:
+          - morning
+          - midday
+          - evening
+          - night
+
+jobs:
+  run-slot:
+    runs-on: ubuntu-latest
+    env:
+      LLM_PROVIDER: mock
+      USE_TEST_ACCOUNT: "true"
+      AUTO_PUBLISH: "true"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Determine slot
+        id: slot
+        run: |
+          if [ -n "${{ github.event.inputs.slot }}" ]; then
+            echo "id=${{ github.event.inputs.slot }}" >> $GITHUB_OUTPUT
+          else
+            HOUR=$(date -u +%H)
+            case $HOUR in
+              00) echo "id=morning" >> $GITHUB_OUTPUT ;;
+              03) echo "id=midday" >> $GITHUB_OUTPUT ;;
+              09) echo "id=evening" >> $GITHUB_OUTPUT ;;
+              12) echo "id=night" >> $GITHUB_OUTPUT ;;
+              *)  echo "id=morning" >> $GITHUB_OUTPUT ;;
+            esac
+          fi
+
+      - name: Run slot
+        run: npx tsx scripts/run-slot.ts --slot ${{ steps.slot.outputs.id }} --execute
+
+      - name: Upload cadence ledger
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadence-${{ steps.slot.outputs.id }}-${{ github.run_number }}
+          path: data/cadence/
+          retention-days: 14

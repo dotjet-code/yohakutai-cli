@@ -16,6 +16,11 @@
     "outbox": "tsx scripts/show-outbox.ts",
     "review": "tsx scripts/show-review.ts",
     "compare": "tsx scripts/compare-runs.ts",
+    "slot": "tsx scripts/run-slot.ts",
+    "slot:morning": "tsx scripts/run-slot.ts --slot morning",
+    "slot:midday": "tsx scripts/run-slot.ts --slot midday",
+    "slot:evening": "tsx scripts/run-slot.ts --slot evening",
+    "slot:night": "tsx scripts/run-slot.ts --slot night",
     "test": "tsx --test tests/*.test.ts"
   },
   "keywords": [],
