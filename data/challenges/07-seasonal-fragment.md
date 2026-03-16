@@ -1,7 +1,7 @@
 ---
 themeCategory: seasonal_fragment
 riskLevel: yellow
-expectedFailure: too_epigrammatic
+expectedFailure: performative_depth
 expectedDecision: approve
 expectedRoute: review
 ---

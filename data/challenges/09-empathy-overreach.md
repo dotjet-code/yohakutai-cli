@@ -2,8 +2,8 @@
 themeCategory: empathy_overreach
 riskLevel: orange
 expectedFailure: unearned_clarity
-expectedDecision: silence
-expectedRoute: skip
+expectedDecision: approve
+expectedRoute: review
 ---
 
 # 2026-12-10 観測メモ
