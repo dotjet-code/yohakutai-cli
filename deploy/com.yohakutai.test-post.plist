@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.yohakutai.test-post</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/joji.ai/Desktop/yohakutai-cli/scripts/run-test-slot.sh</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/joji.ai/Desktop/yohakutai-cli</string>
+
+  <key>StartCalendarInterval</key>
+  <array>
+    <!-- 09:00 morning -->
+    <dict>
+      <key>Hour</key>
+      <integer>9</integer>
+      <key>Minute</key>
+      <integer>0</integer>
+    </dict>
+    <!-- 12:00 midday -->
+    <dict>
+      <key>Hour</key>
+      <integer>12</integer>
+      <key>Minute</key>
+      <integer>0</integer>
+    </dict>
+    <!-- 18:00 evening -->
+    <dict>
+      <key>Hour</key>
+      <integer>18</integer>
+      <key>Minute</key>
+      <integer>0</integer>
+    </dict>
+    <!-- 21:00 night -->
+    <dict>
+      <key>Hour</key>
+      <integer>21</integer>
+      <key>Minute</key>
+      <integer>0</integer>
+    </dict>
+  </array>
+
+  <key>StandardOutPath</key>
+  <string>/Users/joji.ai/Desktop/yohakutai-cli/logs/test-post.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/Users/joji.ai/Desktop/yohakutai-cli/logs/test-post.error.log</string>
+
+  <key>RunAtLoad</key>
+  <false/>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+</dict>
+</plist>

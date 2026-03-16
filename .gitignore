@@ -1,5 +1,10 @@
 node_modules/
 dist/
 runs/
+logs/*.log
+data/cadence/
+data/generated/
+data/outbox/*.json
+data/review/*.json
 .env
 .DS_Store
