@@ -55,25 +55,25 @@ export type PublishedPost = {
 // Outbox
 // ---------------------------------------------------------------------------
 
-const OUTBOX_DIR = rootPath("data", "outbox");
+function outboxDir() { return rootPath("data", "outbox"); }
 
 function writeToOutbox(post: PublishedPost): string {
-  if (!fs.existsSync(OUTBOX_DIR)) {
-    fs.mkdirSync(OUTBOX_DIR, { recursive: true });
+  if (!fs.existsSync(outboxDir())) {
+    fs.mkdirSync(outboxDir(), { recursive: true });
   }
   const ts = post.timestamp.replace(/[:.]/g, "-").slice(0, 19);
-  const filePath = path.join(OUTBOX_DIR, `${ts}.json`);
+  const filePath = path.join(outboxDir(), `${ts}.json`);
   fs.writeFileSync(filePath, JSON.stringify(post, null, 2), "utf-8");
   return filePath;
 }
 
 export function listOutbox(): PublishedPost[] {
-  if (!fs.existsSync(OUTBOX_DIR)) return [];
-  return fs.readdirSync(OUTBOX_DIR)
+  if (!fs.existsSync(outboxDir())) return [];
+  return fs.readdirSync(outboxDir())
     .filter((f) => f.endsWith(".json"))
     .sort()
     .map((f) => {
-      const raw = fs.readFileSync(path.join(OUTBOX_DIR, f), "utf-8");
+      const raw = fs.readFileSync(path.join(outboxDir(), f), "utf-8");
       return JSON.parse(raw) as PublishedPost;
     });
 }

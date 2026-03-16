@@ -19,7 +19,7 @@ export type HistoryEntry = {
 // Config
 // ---------------------------------------------------------------------------
 
-const HISTORY_PATH = rootPath("data", "history", "public_posts.json");
+function historyPath() { return rootPath("data", "history", "public_posts.json"); }
 const DEFAULT_RECENT_COUNT = 5;
 
 // ---------------------------------------------------------------------------
@@ -28,7 +28,7 @@ const DEFAULT_RECENT_COUNT = 5;
 
 export function loadHistory(): HistoryEntry[] {
   try {
-    const raw = fs.readFileSync(HISTORY_PATH, "utf-8");
+    const raw = fs.readFileSync(historyPath(), "utf-8");
     return JSON.parse(raw) as HistoryEntry[];
   } catch {
     return [];
@@ -40,7 +40,7 @@ function saveHistory(entries: HistoryEntry[]): void {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
-  fs.writeFileSync(HISTORY_PATH, JSON.stringify(entries, null, 2), "utf-8");
+  fs.writeFileSync(historyPath(), JSON.stringify(entries, null, 2), "utf-8");
 }
 
 // ---------------------------------------------------------------------------

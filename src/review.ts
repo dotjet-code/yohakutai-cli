@@ -29,7 +29,7 @@ export type ReviewEntry = {
 // Config
 // ---------------------------------------------------------------------------
 
-const REVIEW_DIR = rootPath("data", "review");
+function reviewDir() { return rootPath("data", "review"); }
 
 // ---------------------------------------------------------------------------
 // Save to review queue
@@ -71,12 +71,12 @@ export function saveToReview(
     history_ref_count: loadHistory().length,
   };
 
-  if (!fs.existsSync(REVIEW_DIR)) {
-    fs.mkdirSync(REVIEW_DIR, { recursive: true });
+  if (!fs.existsSync(reviewDir())) {
+    fs.mkdirSync(reviewDir(), { recursive: true });
   }
 
   const ts = entry.timestamp.replace(/[:.]/g, "-").slice(0, 19);
-  const filePath = path.join(REVIEW_DIR, `${ts}.json`);
+  const filePath = path.join(reviewDir(), `${ts}.json`);
   fs.writeFileSync(filePath, JSON.stringify(entry, null, 2), "utf-8");
 
   return entry;
@@ -87,13 +87,13 @@ export function saveToReview(
 // ---------------------------------------------------------------------------
 
 export function listReview(): ReviewEntry[] {
-  if (!fs.existsSync(REVIEW_DIR)) return [];
+  if (!fs.existsSync(reviewDir())) return [];
 
-  return fs.readdirSync(REVIEW_DIR)
+  return fs.readdirSync(reviewDir())
     .filter((f) => f.endsWith(".json"))
     .sort()
     .map((f) => {
-      const raw = fs.readFileSync(path.join(REVIEW_DIR, f), "utf-8");
+      const raw = fs.readFileSync(path.join(reviewDir(), f), "utf-8");
       return JSON.parse(raw) as ReviewEntry;
     });
 }

@@ -3,10 +3,18 @@ import * as path from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, "..");
+const DEFAULT_ROOT = path.resolve(__dirname, "..");
+
+let _rootOverride: string | null = null;
 
 export function rootPath(...segments: string[]): string {
-  return path.join(ROOT, ...segments);
+  return path.join(_rootOverride ?? DEFAULT_ROOT, ...segments);
+}
+
+/** Override root for testing. Returns a restore function. */
+export function setRootForTest(tmpRoot: string): () => void {
+  _rootOverride = tmpRoot;
+  return () => { _rootOverride = null; };
 }
 
 export function readTextFile(filePath: string): string {
