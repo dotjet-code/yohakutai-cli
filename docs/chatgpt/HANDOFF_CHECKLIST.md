@@ -18,21 +18,17 @@
 7. **representative runs** — 下記から選んだ代表 JSON（5〜8件）
 8. **data/history/public_posts.json** — 公開済み投稿の履歴（人格の連続性の証拠）
 
-## Step 3: representative runs の選び方
+## Step 3: representative runs（選定済み 5本）
 
-RUNS_INDEX.md から以下のカテゴリで各1件選ぶ。
+| 優先 | カテゴリ | ファイルパス | 選定理由 |
+|------|---------|------------|---------|
+| 1 | stable approve | `runs/2026-03-15T20-05-47_approve.json` | mock で approve 全条件を満たすベースライン |
+| 2 | stable silence | `runs/2026-03-15T20-07-25_silence.json` | mock で Writer→即沈黙の最もシンプルな例 |
+| 3 | revise→approve | `runs/2026-03-16T02-13-44_default.json` | 実 API で改稿→flags 解消→approve。前後差が見える |
+| 4 | daily summary | `runs/daily/2026-03-15T20-52-50.json` | prep→triad→tier→history の全記録 |
+| 5 | challenge summary | `runs/challenges/2026-03-16T02-17-56_summary.json` | 9本バッチ最新。decision/route 100% |
 
-| カテゴリ | 何が分かるか | 必須 |
-|---------|------------|------|
-| stable approve | approve 判定のベースライン | ✓ |
-| stable silence | silence 判定のベースライン | ✓ |
-| revise→approve | 改稿ループの正常フロー | ✓ |
-| revise→revise (stuck) | 安全弁が効いている例 | 推奨 |
-| yellow→review | routing の境界判定 | 推奨 |
-| daily summary | 1日分の全記録 | ✓ |
-| challenge summary (最新) | 9本バッチの検証結果 | ✓ |
-
-最小セットは必須の5件。余裕があれば推奨も含めて7件。
+この5本で approve / silence / revise / daily / challenge の全パターンが把握できる。
 
 ## Step 4: 新プロジェクトの最初の指示文
 
