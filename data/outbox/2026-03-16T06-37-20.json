@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-03-16T06:37:20.935Z",
+  "text": "test text 1",
+  "tier": "green",
+  "source_run_path": "/tmp/test2.json",
+  "selectedIndex": 0,
+  "risk_flags": [],
+  "history_ref_count": 8,
+  "published": true
+}

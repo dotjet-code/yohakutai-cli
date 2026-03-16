@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-03-16T06:59:34.766Z",
+  "text": "帰宅してからも、あの手の動きを思い出している。なぜ覚えているのかを考え始めると、あの人が何を感じていたかという問いより、そちらのほうが今夜の自分には近いと気づく。覚えているということは、何かを自分の中に持ち帰ったということで、何を持ち帰ったのかはまだよくわからない。",
+  "source_input": null,
+  "source_run_path": "/Users/joji.ai/Desktop/yohakutai-cli/runs/2026-03-16T06-59-34_default.json",
+  "selectedIndex": 1,
+  "firstPassDecision": "approve",
+  "finalDecision": "approve",
+  "risk_flags": [],
+  "speakability_score": 0.74,
+  "should_publish_today": true,
+  "route": "review",
+  "review_reasons": [
+    "risk_flags were raised during evaluation"
+  ],
+  "history_ref_count": 9
+}

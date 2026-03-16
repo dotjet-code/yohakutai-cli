@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-03-16T06:55:56.755Z",
+  "text": "窓を開けた瞬間に何かが変わったとわかった。温度ではなかった。湿度、と言いかけたが、それも正確ではない気がして、言葉を途中で手放した。身体はもう受け取り終えていて、言葉のほうが遅れてきている。今朝はそのあいだの時間に、しばらくいた。",
+  "source_input": null,
+  "source_run_path": "/Users/joji.ai/Desktop/yohakutai-cli/runs/2026-03-16T06-55-56_default.json",
+  "selectedIndex": 1,
+  "firstPassDecision": "approve",
+  "finalDecision": "approve",
+  "risk_flags": [],
+  "speakability_score": 0.78,
+  "should_publish_today": true,
+  "route": "review",
+  "review_reasons": [
+    "risk_flags were raised during evaluation"
+  ],
+  "history_ref_count": 9
+}

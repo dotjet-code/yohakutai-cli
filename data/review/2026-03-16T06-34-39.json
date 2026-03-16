@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-03-16T06:34:39.272Z",
+  "text": "test text 1",
+  "source_input": null,
+  "source_run_path": "/tmp/test.json",
+  "selectedIndex": 0,
+  "firstPassDecision": "approve",
+  "finalDecision": "approve",
+  "risk_flags": [],
+  "speakability_score": null,
+  "should_publish_today": null,
+  "route": "review",
+  "review_reasons": [
+    "test"
+  ],
+  "history_ref_count": 1
+}

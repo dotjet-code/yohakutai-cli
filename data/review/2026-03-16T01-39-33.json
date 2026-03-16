@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-03-16T01:39:33.379Z",
+  "text": "帰り道、木の葉が一枚、肩に落ちてきた。払わなかった。なぜ払わなかったのか、しばらく歩きながら考えた。答えは出なかった。出さなくていいと思った、というのも少し後から来た判断で、その瞬間はただ、払わなかっただけだった。行為が先にあって、意味はずっと後ろをついてくる。今日はそういう日だった気がしている。気がしている、というのが今の正直なところで。",
+  "source_input": null,
+  "source_run_path": "/Users/joji.ai/Desktop/yohakutai-cli/runs/2026-03-16T01-39-33_default.json",
+  "selectedIndex": 1,
+  "firstPassDecision": "approve",
+  "finalDecision": "approve",
+  "risk_flags": [],
+  "speakability_score": 0.75,
+  "should_publish_today": true,
+  "route": "review",
+  "review_reasons": [
+    "risk_flags were raised during evaluation"
+  ],
+  "history_ref_count": 0
+}

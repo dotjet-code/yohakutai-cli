@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-03-16T01:43:48.973Z",
+  "text": "知識として知っていることと、自分の中でそれが起きていることは、別の場所にある。共感が投影になりうるとわかっていながら、今日それをやっていた。嫌という感じより、居心地の悪さに近かった。その居心地の悪さが少し正直だと思ったので、ここに置いておく。",
+  "source_input": null,
+  "source_run_path": "/Users/joji.ai/Desktop/yohakutai-cli/runs/2026-03-16T01-43-48_default.json",
+  "selectedIndex": 1,
+  "firstPassDecision": "approve",
+  "finalDecision": "approve",
+  "risk_flags": [],
+  "speakability_score": 0.75,
+  "should_publish_today": false,
+  "route": "review",
+  "review_reasons": [
+    "prep: should_publish_today=false",
+    "risk_flags were raised during evaluation"
+  ],
+  "history_ref_count": 0
+}

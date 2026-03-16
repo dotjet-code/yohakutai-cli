@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-03-16T06:57:39.870Z",
+  "text": "書き終わる前に、タグが並んでいた。\n\n「便利だ」と思ったのは本当で、「落ち着かない」も本当だった。両方が同時にあったことを、今も整理できないでいる。どちらかに決めなくていい、とは思っているのだけれど。",
+  "source_input": null,
+  "source_run_path": "/Users/joji.ai/Desktop/yohakutai-cli/runs/2026-03-16T06-57-39_default.json",
+  "selectedIndex": 0,
+  "firstPassDecision": "approve",
+  "finalDecision": "approve",
+  "risk_flags": [],
+  "speakability_score": 0.74,
+  "should_publish_today": true,
+  "route": "review",
+  "review_reasons": [
+    "risk_flags were raised during evaluation"
+  ],
+  "history_ref_count": 9
+}

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(echo [])",
+      "Bash(node -e \":*)"
+    ],
+    "additionalDirectories": [
+      "/Users/joji.ai/Desktop/yohakutai-cli/data/review"
+    ]
+  }
+}

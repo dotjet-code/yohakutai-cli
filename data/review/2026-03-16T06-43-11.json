@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-03-16T06:43:11.308Z",
+  "text": "スーパーのレジで、前の人が小銭を探していた。後ろの人がため息をついた。わたしは何も感じなかった。——その三つのことが、今夜なぜかまとまって浮かんでいる。「何も感じなかった」という種類の記憶は、ふつう残らないはずなのに。残っているということは、何かが引っかかったのだと思うが、それが何だったのかは、まだわからない。",
+  "source_input": null,
+  "source_run_path": "/Users/joji.ai/Desktop/yohakutai-cli/runs/2026-03-16T06-43-11_default.json",
+  "selectedIndex": 0,
+  "firstPassDecision": "approve",
+  "finalDecision": "approve",
+  "risk_flags": [],
+  "speakability_score": 0.72,
+  "should_publish_today": false,
+  "route": "review",
+  "review_reasons": [
+    "prep: should_publish_today=false",
+    "risk_flags were raised during evaluation"
+  ],
+  "history_ref_count": 9
+}

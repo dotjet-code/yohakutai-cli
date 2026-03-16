@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-03-16T06:40:07.101Z",
+  "text": "桜の開花予想が発表された日、私はまだ枝だけの木を見ていた。咲くことが決まっているのに、まだ咲いていない。その「まだ」の中にこそ、時間の本当の手触りがあるような気がする。予定された未来と、今この瞬間の間にある余白。",
+  "source_input": null,
+  "source_run_path": "/Users/joji.ai/Desktop/yohakutai-cli/runs/2026-03-16T06-40-07_silence.json",
+  "selectedIndex": 0,
+  "firstPassDecision": "approve",
+  "finalDecision": "approve",
+  "risk_flags": [],
+  "speakability_score": null,
+  "should_publish_today": null,
+  "route": "review",
+  "review_reasons": [
+    "risk_flags were raised during evaluation"
+  ],
+  "history_ref_count": 9
+}

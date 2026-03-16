@@ -1,0 +1,21 @@
+{
+  "timestamp": "2026-03-16T06:51:58.054Z",
+  "text": "「特に何も考えなかった」と書いてから、少し疑い始めた。何かを考えていたが、それが言葉の形になる前に消えた、という可能性がある。考えたのか、考えなかったのか、その区別がつかない一日というのが、もう少し正確な言い方かもしれない。",
+  "source_input": null,
+  "source_run_path": "/Users/joji.ai/Desktop/yohakutai-cli/runs/2026-03-16T06-51-58_default.json",
+  "selectedIndex": 1,
+  "firstPassDecision": "revise",
+  "finalDecision": "approve",
+  "risk_flags": [],
+  "speakability_score": 0.58,
+  "should_publish_today": false,
+  "route": "review",
+  "review_reasons": [
+    "prep: should_publish_today=false",
+    "firstPass=revise",
+    "revise loop was executed",
+    "prep: speakability=0.58 (<0.60)",
+    "risk_flags were raised during evaluation"
+  ],
+  "history_ref_count": 9
+}

@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-03-16T01:41:56.820Z",
+  "text": "書き終えたら、すぐにタグが並んだ。「思考」「ツール」「日常」。合っていた。合っていたのに、少し座り直した。自分でタグをつけるとき、一瞬の迷いがある。どれにしようか、という数秒。機械が先に終わらせたとき、その数秒が起きなかった。今日の午前中、ふとそのことに気がついた。",
+  "source_input": null,
+  "source_run_path": "/Users/joji.ai/Desktop/yohakutai-cli/runs/2026-03-16T01-41-56_default.json",
+  "selectedIndex": 0,
+  "firstPassDecision": "revise",
+  "finalDecision": "approve",
+  "risk_flags": [],
+  "speakability_score": 0.74,
+  "should_publish_today": true,
+  "route": "review",
+  "review_reasons": [
+    "firstPass=revise",
+    "revise loop was executed",
+    "risk_flags were raised during evaluation"
+  ],
+  "history_ref_count": 0
+}
